@@ -1,0 +1,6 @@
+# Supabase 프로젝트 wemeet의 설정. 함수는 `npx supabase functions deploy api --remote=ydmsceliqpajsoceszot --no-verify-jwt --yes`로 올린다.
+project_id = "wemeet"
+
+# 화면(GitHub Pages)에서 로그인 없이 부르는 함수라 JWT 확인을 끈다.
+[functions.api]
+verify_jwt = false

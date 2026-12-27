@@ -1,0 +1,8 @@
+{
+  "name": "wemeet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev/serve.mjs"
+  }
+}

@@ -1,0 +1,1943 @@
+:root {
+  --ink: #111318;
+  --sub: #5b616e;
+  --faint: #8b919d;
+  --line: #e6e8ec;
+  --soft: #f5f6f8;
+  --cobalt: #1c3fd1;
+  --cobalt-soft: #eef1fd;
+  --warn: #b3261e;
+  --r: 12px;
+  --shadow: 0 12px 32px rgba(17, 19, 24, 0.16), 0 2px 6px rgba(17, 19, 24, 0.08);
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  color: var(--ink);
+  background: #fff;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ───── 상단 바 ───── */
+.bar {
+  flex: none;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  z-index: 10;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  min-width: 0;
+}
+
+.row + .row {
+  padding-top: 0;
+}
+
+.brand {
+  flex: none;
+  margin: 0 8px 0 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* 사람 알약은 추가 칸을 뺀 나머지 자리를 쓴다. 자리가 모자라면 알약이 줄어든다:
+   1) 위치 글자가 잘려 나가고  2) .tight: 위치와 ×를 감추고 이름만  3) .tiny: 번호 동그라미만
+   그래도 모자랄 때만 옆으로 넘겨 본다. 어느 단계인지는 app.js의 fitPeople이 정한다 */
+.people {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px;
+  margin: -3px;
+}
+
+.people::-webkit-scrollbar {
+  display: none;
+}
+
+.usage {
+  flex: none;
+  font-size: 12px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pill {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.pill:hover {
+  border-color: var(--faint);
+}
+
+.pill.open,
+.person:has(.open) {
+  border-color: var(--ink);
+  background: var(--soft);
+}
+
+.pill em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--sub);
+}
+
+.pill.caret::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--sub);
+  border-bottom: 1.5px solid var(--sub);
+  transform: translateY(-2px) rotate(45deg);
+}
+
+/* 사람 알약: 왼쪽을 누르면 이름·위치를 고치는 상자가 열리고, 오른쪽 ×는 바로 뺀다 */
+.person {
+  flex: 0 1 auto;
+  min-width: min-content; /* 위치 글자는 다 줄어도 되지만 번호·이름·×는 잘리지 않는다 */
+  height: 40px;
+  padding-right: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.person:hover {
+  border-color: var(--faint);
+}
+
+.person-main {
+  flex: 1 1 auto;
+  min-width: min-content;
+  overflow: hidden;
+  height: 100%;
+  padding: 0 4px 0 8px;
+  border: 0;
+  border-radius: 999px 0 0 999px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.person .who {
+  flex: none;
+}
+
+/* 자리가 모자라면 위치 글자부터 줄어든다 */
+.person .where {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--sub);
+}
+
+.people.tight .where,
+.people.tight .person-x {
+  display: none;
+}
+
+.people.tight .person {
+  padding-right: 8px;
+}
+
+.people.tiny .who {
+  display: none;
+}
+
+.people.tiny .person {
+  padding-right: 0;
+}
+
+/* 번호만 남길 때는 여덟 명이 좁은 창에도 다 들어가게 바짝 붙인다 */
+.people.tiny {
+  gap: 4px;
+}
+
+.people.tiny .person-main {
+  padding: 0 4px;
+}
+
+.person-x {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--faint);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.person-x:hover {
+  background: #fdf1f0;
+  color: var(--warn);
+}
+
+.people-empty {
+  align-self: center;
+  font-size: 14px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.badge {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* 글자를 쓰는 칸 둘. 칸 안 왼쪽에 무엇을 쓰는 칸인지 늘 적혀 있다.
+   .add-field  사람 알약 옆: 출발 위치를 검색해서 사람을 더한다 (테두리는 다음에 들어올 사람의 색)
+   .name-field 업종 옆: 가게 이름으로 좁힌다 */
+.add-field,
+.name-field {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: text;
+}
+
+/* 첫 줄의 맨 왼쪽에 늘 같은 폭으로 있다. 사람이 늘어도 줄지 않고, 대신 오른쪽의 사람 알약이 줄어든다 */
+.add-field {
+  flex: none;
+  width: 400px;
+  padding-left: 7px;
+  border: 1.5px solid var(--c, var(--cobalt));
+}
+
+.name-field {
+  flex: 1;
+  min-width: 120px;
+  border: 1px solid var(--line);
+}
+
+.add-field:focus-within,
+.name-field:focus-within {
+  border-color: var(--cobalt);
+  box-shadow: 0 0 0 3px var(--cobalt-soft);
+}
+
+.add-mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c, var(--cobalt));
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.field-label {
+  flex: none;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.name-field .field-label {
+  font-weight: 500;
+  color: var(--sub);
+}
+
+.add-field input,
+.name-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.add-field input::placeholder,
+.name-field input::placeholder {
+  color: var(--faint);
+}
+
+.field {
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 16px;
+  background: #fff;
+  min-width: 0;
+}
+
+.field::placeholder {
+  color: var(--faint);
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--cobalt);
+  box-shadow: 0 0 0 3px var(--cobalt-soft);
+}
+
+.go {
+  flex: none;
+  margin-left: auto;
+  height: 40px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cobalt);
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.go:hover {
+  background: #1735b4;
+}
+
+.go:disabled {
+  background: #c9cdd6;
+  cursor: default;
+}
+
+/* ───── 펼침 상자 (사람, 업종, 기준) ───── */
+.popover {
+  position: fixed;
+  z-index: 1000;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+
+.pop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name-input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--soft);
+  padding: 0 10px;
+  font-weight: 700;
+}
+
+.name-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--cobalt-soft), 0 0 0 1px var(--cobalt) inset;
+}
+
+.where-now {
+  margin: 10px 0 0;
+  font-size: 14px;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.where-now .dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c);
+  transform: translateY(-2px);
+}
+
+.where-now.empty {
+  color: var(--faint);
+}
+
+.where-now.empty .dot {
+  background: var(--line);
+}
+
+.popover .field {
+  width: 100%;
+  margin-top: 10px;
+  border-radius: 10px;
+  padding: 0 12px;
+}
+
+.suggest {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.suggest button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.suggest button:hover,
+.suggest button:focus-visible {
+  background: var(--soft);
+  outline: none;
+}
+
+.suggest strong {
+  display: block;
+  font-weight: 600;
+}
+
+.suggest span,
+.suggest .none {
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.suggest .none {
+  padding: 8px 10px;
+}
+
+/* 사람 상자 안: 이동 수단 고르기 */
+.modes {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.mode {
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sub);
+}
+
+.mode[aria-checked='true'] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(17, 19, 24, 0.12);
+}
+
+/* 사람 알약에서 이름 옆에 붙는 수단 */
+.person .who em {
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c);
+}
+
+/* 카드 안: 걷지 않는 사람이 무엇을 타고 가는지 */
+.rides {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.rides p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 실시간 버스 도착 정보가 반영됐는지 알려 주는 꼬리표 */
+.rides .live {
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #e6f4ea;
+  color: #1a6b33;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.rides .live.off {
+  background: var(--soft);
+  color: var(--sub);
+}
+
+.rides b {
+  margin-right: 6px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tools {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tool {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+}
+
+.tool:hover {
+  border-color: var(--faint);
+  color: var(--ink);
+}
+
+.tool.on {
+  border-color: var(--c);
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 8%, #fff);
+}
+
+.tool.danger {
+  margin-left: auto;
+  border-color: transparent;
+  color: var(--faint);
+}
+
+.tool.danger:hover {
+  color: var(--warn);
+  background: #fdf1f0;
+}
+
+.pop-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sub);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+  color: var(--sub);
+}
+
+.chip:hover {
+  border-color: var(--faint);
+}
+
+.chip[aria-checked='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.option {
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  padding: 10px 12px;
+}
+
+.option:hover {
+  background: var(--soft);
+}
+
+.option[aria-checked='true'] {
+  border-color: var(--ink);
+  background: var(--soft);
+}
+
+.option strong {
+  display: block;
+  font-weight: 700;
+}
+
+.option span {
+  font-size: 13px;
+  color: var(--sub);
+  word-break: keep-all;
+}
+
+/* ───── 지도 ───── */
+.map-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+  background: var(--soft);
+}
+
+.map-tip {
+  position: absolute;
+  z-index: 500;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  background: var(--ink);
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 24px rgba(17, 19, 24, 0.25);
+  pointer-events: none;
+}
+
+.map-tip i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+  background: var(--c);
+}
+
+/* 찾는 중, 결과 요약, 오류를 지도 아래쪽에 짧게 알린다 */
+.toast {
+  position: absolute;
+  z-index: 500;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: calc(100% - 24px);
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  word-break: keep-all;
+  box-shadow: 0 6px 18px rgba(17, 19, 24, 0.14);
+  pointer-events: none;
+}
+
+.toast:empty {
+  display: none;
+}
+
+/* 왼쪽에 결과가 떠 있을 때는 알림을 남은 지도 쪽 가운데로 옮긴다 */
+@media (min-width: 521px) {
+  .side:not([hidden]) ~ .toast {
+    left: calc(50% + 150px);
+    max-width: calc(100% - 324px);
+  }
+}
+
+.toast.error {
+  border-color: #f0c4c0;
+  background: #fdf1f0;
+  color: var(--warn);
+  border-radius: 14px;
+}
+
+/* ───── 가게 표시: 순위와 가장 오래 걷는 사람의 시간이 적힌 알약 ───── */
+.spot {
+  position: relative;
+  height: 28px;
+  padding: 0 10px 0 4px;
+  border: 1px solid #c9cdd6;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(17, 19, 24, 0.22);
+}
+
+.spot b {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--soft);
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+}
+
+.spot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  border-right: 1px solid #c9cdd6;
+  border-bottom: 1px solid #c9cdd6;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.spot.first {
+  border-color: var(--cobalt);
+  background: var(--cobalt);
+  color: #fff;
+}
+
+.spot.first::after {
+  border-color: var(--cobalt);
+}
+
+.spot.first b {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.spot.active,
+.spot.locked {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+  transform: scale(1.12);
+}
+
+.spot.active::after,
+.spot.locked::after {
+  border-color: var(--ink);
+}
+
+.spot.active b,
+.spot.locked b {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ───── 지도 왼쪽에 떠 있는 결과 ─────
+   위: 마우스를 올리거나 고정한 가게의 자세한 카드, 아래: 추천 순위 목록 */
+.side {
+  position: absolute;
+  z-index: 550;
+  top: 8px;
+  left: 8px;
+  width: 336px;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 8px 8px 14px; /* 그림자가 잘리지 않을 자리 */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card,
+.list {
+  flex: none;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(17, 19, 24, 0.16), 0 1px 4px rgba(17, 19, 24, 0.08);
+  pointer-events: auto;
+}
+
+/* 카드와 목록 사이의 빈 틈은 지도를 그대로 만질 수 있게 둔다 */
+.side {
+  pointer-events: none;
+}
+
+.card {
+  padding: 16px;
+}
+
+.list {
+  padding: 6px;
+}
+
+.list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 10px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sub);
+}
+
+.list-head span {
+  font-weight: 500;
+  color: var(--faint);
+}
+
+.item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 8px 10px;
+}
+
+.item:hover,
+.item.active {
+  background: var(--soft);
+}
+
+.item.locked {
+  background: var(--cobalt-soft);
+}
+
+.item .num {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--soft);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.item:hover .num,
+.item.active .num,
+.item.locked .num {
+  background: var(--ink);
+  color: #fff;
+}
+
+.item .what {
+  flex: 1;
+  min-width: 0;
+}
+
+.item .what strong,
+.item .what span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item .what strong {
+  font-weight: 700;
+}
+
+.item .what span {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.item .time {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.item .time b {
+  display: block;
+  font-weight: 800;
+}
+
+.item .time span {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.more {
+  width: 100%;
+  height: 36px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cobalt);
+}
+
+.more:hover {
+  background: var(--cobalt-soft);
+}
+
+.card-top {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.rank {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-name {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 가게마다 카드 높이가 달라지면 아래 목록이 밀려 마우스 밑의 줄이 바뀐다. 그래서 이름과 주소는 한 줄로 자른다. */
+.card-name strong,
+.card-name span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-name strong {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.card-name span {
+  font-size: 13px;
+  color: var(--sub);
+}
+
+/* 아무 가게도 고르지 않았을 때도 카드 자리를 같은 높이로 지킨다 */
+.card.idle {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 14px;
+  color: var(--sub);
+  word-break: keep-all;
+}
+
+.close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px 0 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.close:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.stats {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.stats div {
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.stats div + div {
+  border-left: 1px solid var(--line);
+}
+
+.stats b {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats span {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.bars {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(40px, max-content) 1fr max-content;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.bars .who {
+  color: var(--sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 84px;
+}
+
+.bars .track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.bars .fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--c);
+}
+
+.bars .min {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+
+.card-foot {
+  min-height: 32px; /* 버튼이 있든 없든 같은 높이 */
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.card-foot a {
+  color: var(--cobalt);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.card-foot a:hover {
+  text-decoration: underline;
+}
+
+/* ───── 검색 후보 목록 (검색창 아래 펼침 상자 안) ───── */
+.sug-head {
+  margin: 0;
+  padding: 4px 8px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sub);
+}
+
+.sug {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 8px 10px;
+}
+
+.sug:hover {
+  background: var(--soft);
+}
+
+.sug.active {
+  background: var(--cobalt-soft);
+}
+
+.sug .what {
+  flex: 1;
+  min-width: 0;
+}
+
+.sug strong,
+.sug .what span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sug strong {
+  font-weight: 700;
+}
+
+.sug .what span {
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.sug kbd {
+  flex: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cobalt);
+}
+
+.sug-note {
+  margin: 0;
+  padding: 10px;
+  font-size: 13px;
+  color: var(--sub);
+  word-break: keep-all;
+}
+
+.pop-hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--sub);
+  word-break: keep-all;
+}
+
+/* ───── 지도 위: 검색 후보 미리 보기, 누른 자리의 추가 상자, 내 위치 버튼 ───── */
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.preview b {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px dashed var(--c);
+  color: var(--c);
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+}
+
+.preview span {
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: default;
+}
+
+.bubble-card {
+  width: 260px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  white-space: normal;
+}
+
+.bubble-card small {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sub);
+}
+
+.bubble-card strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.bubble-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.bubble-add {
+  flex: 1;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c);
+  color: #fff;
+  font-weight: 700;
+}
+
+.bubble-add:disabled {
+  background: #c9cdd6;
+  cursor: default;
+}
+
+.bubble-cancel {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d5d9e0;
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 700;
+  color: var(--sub);
+}
+
+.bubble-tail {
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  transform: translateY(-7px) rotate(45deg);
+  box-shadow: 4px 4px 8px rgba(17, 19, 24, 0.08);
+}
+
+/* 점의 가운데가 누른 자리에 오게 절반만큼 내린다 */
+.bubble-dot {
+  width: 18px;
+  height: 18px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 22%, transparent);
+  transform: translateY(50%);
+}
+
+.locate {
+  position: absolute;
+  z-index: 500;
+  right: 16px;
+  bottom: 24px;
+  height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(17, 19, 24, 0.22);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  color: var(--cobalt);
+}
+
+.locate:hover {
+  background: var(--cobalt-soft);
+}
+
+.locate:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+/* ───── 크게 보기 ─────
+   작은 카드가 지도 가운데의 큰 카드로 커진다. 위치와 크기는 js/morph.js가 스프링으로 움직인다. */
+.expand {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.expand:hover {
+  border-color: var(--ink);
+}
+
+.expand:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.ico {
+  display: inline-grid;
+  place-items: center;
+}
+
+.detail-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 700;
+  background: rgba(17, 19, 24, 0.32);
+  opacity: 0;
+}
+
+.detail {
+  position: absolute;
+  z-index: 710;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 28px 60px -20px rgba(17, 19, 24, 0.45), 0 2px 8px rgba(17, 19, 24, 0.12);
+  outline: none;
+}
+
+.detail.open {
+  overflow-y: auto;
+}
+
+.detail-from,
+.detail-to {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.detail-from {
+  padding: 16px;
+  pointer-events: none;
+}
+
+.detail-title {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.d {
+  padding: 24px;
+}
+
+.d-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.d-head .rank {
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+}
+
+.d-headtxt {
+  flex: 1;
+  min-width: 0;
+}
+
+.d-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.d-headtxt span {
+  display: block;
+  font-size: 14px;
+  color: var(--sub);
+  word-break: keep-all;
+}
+
+.d .stats {
+  margin-top: 18px;
+}
+
+.d .stats b {
+  font-size: 22px;
+}
+
+/* 사람마다 한 칸씩 한 줄에 놓고, 넘치면 옆으로 넘겨 본다. 칸은 넘길 때 제자리에 딱 맞춰 선다 */
+.d-people {
+  margin: 18px -24px 0;
+  padding: 2px 24px 12px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 24px;
+  scrollbar-width: thin;
+  outline: none;
+}
+
+.d-people:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--cobalt-soft);
+}
+
+.d-person {
+  flex: 0 0 min(320px, 82%);
+  scroll-snap-align: start;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.d-hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+  text-align: center;
+}
+
+.d-person-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.d-person-head strong {
+  font-size: 16px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.d-person-head em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c);
+  white-space: nowrap;
+}
+
+.d-person-head .live {
+  margin-left: auto;
+  flex: none;
+}
+
+/* 실시간 꼬리표 (사람 칸 머리와 타는 정류장 아래에서 함께 쓴다) */
+.d .live {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #1a6b33;
+  color: #fff;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.d .live.off {
+  background: #e3e6ea;
+  color: var(--sub);
+}
+
+/* 큰 시간과 요약: "52분  도보 10분 | 환승 1회 | 요금 1,250원 | 12.6km" */
+.d-summary {
+  margin-top: 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.d-summary b {
+  flex: none;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 요약 조각 사이의 세로 선. 줄이 바뀌어도 줄 맨 앞에는 선이 보이지 않게, 왼쪽으로 밀어 잘라 낸다 */
+.facts {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin-left: -9px;
+}
+
+.facts span {
+  padding: 0 8px;
+  border-left: 1px solid #d5d9e0;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* 타임라인: 왼쪽에 세로 선, 타는 정류장마다 버스 동그라미 */
+.tl {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.tl > li {
+  position: relative;
+  padding: 0 0 16px 42px;
+  min-height: 28px;
+}
+
+.tl > li:last-child {
+  padding-bottom: 0;
+}
+
+/* 세로 선: 마디의 가운데에서 다음 마디의 가운데까지 */
+.tl > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  bottom: -14px;
+  width: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c) 26%, #fff);
+}
+
+.tl-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+
+/* 출발, 내리는 곳, 도착: 속이 빈 작은 동그라미 */
+.tl-dot .tl-mark {
+  left: 7px;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border: 4px solid var(--c);
+}
+
+.tl-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 28px;
+  word-break: keep-all;
+}
+
+.tl-dot .tl-title {
+  line-height: 24px;
+}
+
+.tl-no {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-lines {
+  margin: 2px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kind {
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #fff;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tl-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 걷거나 차로 가는 구간: 마디 없이 선 옆에 작게 적는다 */
+.tl-move {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 20px;
+  word-break: keep-all;
+}
+
+.tl > li.tl-move {
+  min-height: 0;
+}
+
+/* 타는 정류장 아래: 곧 오는 차 */
+.tl-live {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f1f8f3;
+  font-size: 13px;
+}
+
+.tl-live.off {
+  background: var(--soft);
+  color: var(--sub);
+  word-break: keep-all;
+}
+
+.tl-live > b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.tl-live ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tl-live li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-live li strong {
+  min-width: 52px;
+  color: var(--ink);
+}
+
+.tl-live li span {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+/* 이 차를 탄다 */
+.tl-live li.pick,
+.tl-live li.pick strong {
+  color: #1a6b33;
+  font-weight: 700;
+}
+
+.tl-live p {
+  margin: 6px 0 0;
+  color: var(--sub);
+  word-break: keep-all;
+}
+
+.d-foot {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.d-foot a {
+  margin-right: auto;
+  color: var(--cobalt);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.d-foot a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .d {
+    padding: 18px 16px;
+  }
+
+  .d-people {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
+
+  .d-title {
+    font-size: 21px;
+  }
+}
+
+/* ───── 키가 없거나 지도를 못 불러왔을 때의 안내 ───── */
+.setup {
+  position: absolute;
+  inset: 0;
+  z-index: 600;
+  background: var(--soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px clamp(24px, 8vw, 96px);
+  overflow-y: auto;
+}
+
+.setup h2 {
+  margin: 0 0 20px;
+  max-width: 560px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+
+.setup ol,
+.setup p {
+  margin: 0;
+  max-width: 560px;
+  color: var(--sub);
+  word-break: keep-all;
+}
+
+.setup ol {
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setup b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.setup code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1px 6px;
+  color: var(--ink);
+}
+
+/* ───── 좁은 화면 ───── */
+@media (max-width: 720px) {
+  .row {
+    padding: 8px 12px;
+  }
+
+  .usage,
+  .brand {
+    display: none;
+  }
+
+  .add-field {
+    width: 330px;
+  }
+
+  /* 좁은 창에서는 알림이 오른쪽 아래의 내 위치 버튼과 겹치지 않게 한 줄 위로 올린다 */
+  .toast {
+    bottom: 82px;
+  }
+
+  .pill {
+    padding: 0 12px;
+  }
+
+  .go {
+    padding: 0 16px;
+  }
+
+  /* 창이 좁아도 결과는 지도 왼쪽에 둔다. 지도를 덜 가리게 폭만 줄인다 */
+  .side {
+    top: 4px;
+    left: 4px;
+    width: 288px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .card-name strong {
+    font-size: 16px;
+  }
+
+  .stats b {
+    font-size: 16px;
+  }
+}
+
+/* 휴대폰 폭에서는 왼쪽에 둘 자리가 없어 아래쪽에 깐다 */
+@media (max-width: 520px) {
+  /* 사람 알약 줄과 추가 칸을 두 줄로 나눈다 */
+  .row:first-child {
+    flex-wrap: wrap;
+  }
+
+  .people {
+    flex-basis: 100%;
+  }
+
+  .add-field {
+    flex: 1 1 100%;
+    width: auto;
+  }
+  .side {
+    top: auto;
+    right: 4px;
+    bottom: 4px;
+    width: auto;
+    max-width: none;
+    max-height: 55%;
+  }
+
+  .toast {
+    bottom: auto;
+    top: 64px;
+  }
+}

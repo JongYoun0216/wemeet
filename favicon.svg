@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- WeMeet: 양쪽에서 오는 두 사람과 가운데의 만나는 곳 -->
+  <rect width="64" height="64" rx="15" fill="#1c3fd1"/>
+  <circle cx="12" cy="47" r="5" fill="#fff" opacity=".6"/>
+  <circle cx="52" cy="47" r="5" fill="#fff" opacity=".6"/>
+  <path d="M32 9C22.6 9 15 16.4 15 25.6 15 38 32 55 32 55s17-17 17-29.4C49 16.4 41.4 9 32 9z" fill="#fff"/>
+  <circle cx="32" cy="26" r="6.5" fill="#1c3fd1"/>
+</svg>
