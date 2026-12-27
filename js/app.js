@@ -1523,10 +1523,17 @@ function showUsage(usage) {
   const parts = [...MODES, { id: 'bus', label: '실시간 버스' }]
     .filter((m) => usage[m.id] && (m.id !== 'bus' || state.hasBusKey))
     .map((m) => ({ ...usage[m.id], label: m.label }));
-  const total = parts.reduce((sum, p) => sum + p.used, 0);
+  if (!parts.length) return el.replaceChildren();
+  // 한도는 수단마다 따로다. 건수를 다 더해 보여 주면 한도(1,000건)를 넘은 것처럼 보이므로,
+  // 좁은 창에서는 가장 많이 쓴 수단이 한도의 몇 %인지를 적는다. 자세한 수는 마우스를 올리면 나온다.
+  const top = parts.reduce((a, b) => (b.used / b.limit > a.used / a.limit ? b : a));
+  const short =
+    top.used >= top.limit
+      ? `${top.label} 무료 한도를 다 썼습니다`
+      : `무료 한도 ${Math.round((100 * top.used) / top.limit)}% 사용 (${top.label})`;
   el.replaceChildren(
     h('span', { class: 'usage-full' }, '오늘 조회 ' + parts.map((p) => `${p.label} ${p.used.toLocaleString()}`).join(' · ')),
-    h('span', { class: 'usage-short' }, `오늘 조회 ${total.toLocaleString()}건`) // 자세한 수는 마우스를 올리면 나온다
+    h('span', { class: 'usage-short' }, short)
   );
   el.title =
     parts.map((p) => `${p.label} ${p.used.toLocaleString()} / ${p.limit.toLocaleString()}건`).join(', ') +
