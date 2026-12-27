@@ -1016,7 +1016,8 @@ function renderCard(row, rank) {
 
   const scale = Math.max(...state.rows.map((r) => r.max));
   const sub = [row.place.kind, row.place.address].filter(Boolean).join(' · ');
-  card.replaceChildren(
+  // 조건에 따라 빠지는 조각(false)이 글자로 찍히지 않게 걸러서 넣는다
+  const parts = [
     h(
       'div',
       { class: 'card-top' },
@@ -1106,7 +1107,8 @@ function renderCard(row, rank) {
           '크게 보기'
         )
     )
-  );
+  ];
+  card.replaceChildren(...parts.filter(Boolean));
   // 첫 카드의 높이를 이번 결과 내내 지킨다
   if (!state.cardHeight) {
     state.cardHeight = card.offsetHeight;
