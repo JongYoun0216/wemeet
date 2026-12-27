@@ -270,17 +270,46 @@ function renderPeople() {
   fitPeople();
 }
 
+const WHERE_MIN = 36; // 위치 글자를 이보다 좁게 줄여야 한다면(두세 글자도 안 보이면) 차라리 뺀다
+
+// 자리가 모자랄 때 사람 알약에서 덜어 내는 순서. 위치를 조금이라도 보여 주는 쪽을 먼저 지킨다.
+const FIT_STEPS = [
+  [], // 전부: 이름, 수단, 위치, ×
+  ['nox'], // ×를 뺀다 (빼기는 알약을 누르면 나오는 상자에도 있다)
+  ['nox', 'tight'], // 위치도 뺀다: 이름과 수단
+  ['nox', 'tight', 'slim'], // 수단 글자도 뺀다: 이름만
+  ['nox', 'tight', 'slim', 'tiny'], // 번호 동그라미만
+];
+
 /**
  * 추가 칸은 폭이 고정이라, 사람이 늘어 자리가 모자라면 사람 알약 쪽을 줄인다.
- * 위치 글자가 다 잘려도 넘치면 이름만(tight), 그래도 넘치면 번호만(tiny) 남긴다.
+ * 위치가 보이는 단계에서는 먼저 위치 글자를 남는 자리만큼 줄여 보고(모두에게 같은 상한, 넘는 부분은 …),
+ * 두세 글자도 안 남을 만큼 좁으면 다음 단계로 넘어간다.
  */
 function fitPeople() {
   const box = $('people');
-  box.classList.remove('tight', 'tiny');
   const overflows = () => box.scrollWidth > box.clientWidth + 1;
-  if (!overflows()) return;
-  box.classList.add('tight');
-  if (overflows()) box.classList.add('tiny');
+  for (const step of FIT_STEPS) {
+    box.classList.remove('nox', 'tight', 'slim', 'tiny');
+    box.style.removeProperty('--where');
+    box.classList.add(...step);
+    if (!overflows()) return;
+    if (step.includes('tight')) continue;
+
+    // 위치 글자들의 폭 합을 넘친 만큼 줄여야 한다. 상한 cap을 줬을 때의 합이 그 안에 드는 가장 큰 cap을 찾는다.
+    const widths = [...box.querySelectorAll('.where')].map((el) => el.offsetWidth);
+    const target = widths.reduce((sum, w) => sum + w, 0) - (box.scrollWidth - box.clientWidth) - 2;
+    let low = 0;
+    let high = Math.max(0, ...widths);
+    while (high - low > 1) {
+      const cap = (low + high) / 2;
+      if (widths.reduce((sum, w) => sum + Math.min(w, cap), 0) <= target) low = cap;
+      else high = cap;
+    }
+    if (low < WHERE_MIN) continue;
+    box.style.setProperty('--where', `${Math.floor(low)}px`);
+    if (!overflows()) return;
+  }
 }
 
 /** 사람 알약을 눌렀을 때 뜨는 상자: 이름 바꾸기, 위치 바꾸기, 빼기 */
@@ -1412,7 +1441,11 @@ function showUsage(usage) {
   const parts = [...MODES, { id: 'bus', label: '실시간 버스' }]
     .filter((m) => usage[m.id] && (m.id !== 'bus' || state.hasBusKey))
     .map((m) => ({ ...usage[m.id], label: m.label }));
-  el.textContent = '오늘 조회 ' + parts.map((p) => `${p.label} ${p.used.toLocaleString()}`).join(' · ');
+  const total = parts.reduce((sum, p) => sum + p.used, 0);
+  el.replaceChildren(
+    h('span', { class: 'usage-full' }, '오늘 조회 ' + parts.map((p) => `${p.label} ${p.used.toLocaleString()}`).join(' · ')),
+    h('span', { class: 'usage-short' }, `오늘 조회 ${total.toLocaleString()}건`) // 자세한 수는 마우스를 올리면 나온다
+  );
   el.title =
     parts.map((p) => `${p.label} ${p.used.toLocaleString()} / ${p.limit.toLocaleString()}건`).join(', ') +
     '. 무료 한도를 채우면 내일까지 그 수단의 조회를 막습니다.';
@@ -1505,6 +1538,8 @@ async function start() {
   });
   // 창 폭이 바뀌면 사람 알약을 얼마나 줄일지 다시 정한다
   new ResizeObserver(fitPeople).observe($('people'));
+  // 글꼴이 늦게 오면 글자 폭이 달라지는데 칸 크기는 그대로라 위의 관찰로는 못 잡는다
+  document.fonts?.ready.then(fitPeople);
 
   renderAll();
 

@@ -107,6 +107,21 @@ button {
   white-space: nowrap;
 }
 
+/* 아주 넓은 창에서만 수단별 건수를 다 적고, 그보다 좁으면 합계만 적어 사람 알약에 자리를 내준다 */
+.usage-short {
+  display: none;
+}
+
+@media (max-width: 1599px) {
+  .usage-full {
+    display: none;
+  }
+
+  .usage-short {
+    display: inline;
+  }
+}
+
 .pill {
   flex: none;
   height: 40px;
@@ -185,24 +200,32 @@ button {
   flex: none;
 }
 
-/* 자리가 모자라면 위치 글자부터 줄어든다 */
+/* 자리가 모자라면 위치 글자부터 줄어든다. 얼마나 줄일지(--where)는 app.js의 fitPeople이 정한다 */
 .person .where {
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 150px;
+  max-width: min(150px, var(--where, 150px));
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: 500;
   color: var(--sub);
 }
 
-.people.tight .where,
-.people.tight .person-x {
+/* 덜어 내는 단계 (app.js의 FIT_STEPS): nox ×를 뺌, tight 위치를 뺌, slim 수단 글자를 뺌, tiny 번호만 */
+.people.nox .person-x {
   display: none;
 }
 
-.people.tight .person {
+.people.nox .person {
   padding-right: 8px;
+}
+
+.people.tight .where {
+  display: none;
+}
+
+.people.slim .who em {
+  display: none;
 }
 
 .people.tiny .who {
