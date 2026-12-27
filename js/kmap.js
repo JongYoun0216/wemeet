@@ -58,6 +58,12 @@ export function focus(point, level = 4) {
   map.setCenter(ll(point));
 }
 
+/** 가운데와 확대 정도를 그대로 맞춘다 (처음 화면으로 돌아갈 때). */
+export function setView({ center: point, level }) {
+  map.setLevel(level);
+  map.setCenter(ll(point));
+}
+
 /** 점들이 다 보이게 맞춘다. pad는 위·오른쪽·아래·왼쪽 여백(px). 왼쪽 카드에 가리지 않게 왼쪽을 넓게 줄 수 있다. */
 export function fit(points, pad = {}) {
   if (!points.length) return;

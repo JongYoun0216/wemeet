@@ -726,10 +726,17 @@ function sortMenu() {
 
 /* ───────── 찾기 ───────── */
 
-function setStatus(text, isError = false) {
+/** 지도 아래 알림. action({ label, run })을 주면 알림 안에 버튼이 붙고, 누르면 알림이 사라진 뒤 run이 돈다. */
+function setStatus(text, isError = false, action = null) {
   const el = $('status');
   el.textContent = text;
   el.classList.toggle('error', isError);
+  if (!action) return;
+  const run = () => {
+    setStatus('');
+    action.run();
+  };
+  el.append(h('button', { type: 'button', onclick: run }, action.label));
 }
 
 function renderFindButton() {
@@ -737,7 +744,10 @@ function renderFindButton() {
   $('find').textContent = state.busy ? '찾는 중…' : '장소 찾기';
 }
 
+let findRun = 0; // 결과를 지울 때마다 올라간다. 그 전에 시작한 찾기는 끝나도 화면에 반영하지 않는다
+
 function clearResults(message = '') {
+  findRun++;
   state.rows = [];
   state.searched = [];
   state.hoverId = null;
@@ -797,6 +807,8 @@ async function find() {
   closePopover();
   if (kmap.ready()) kmap.hideBubble();
   clearResults();
+  const run = findRun;
+  const stale = () => run !== findRun; // 기다리는 사이에 사람이 바뀌었거나 처음으로 돌아갔다
   state.busy = true;
   renderFindButton();
 
@@ -809,9 +821,11 @@ async function find() {
     let radius = Math.min(5000, Math.max(1000, reach * 1.2));
     setStatus(`가운데 지점 근처의 ${noun}을(를) 찾는 중…`);
     let found = await searchPlaces({ center, radius, categoryId: cat.id, keyword });
+    if (stale()) return;
     if (!found.places.length && radius < 10000) {
       radius = Math.min(10000, radius * 2.5);
       found = await searchPlaces({ center, radius, categoryId: cat.id, keyword });
+      if (stale()) return;
     }
     if (!found.places.length) {
       setStatus(
@@ -829,7 +843,8 @@ async function find() {
       placed.map((f) => ({ ...f.point, mode: f.mode })),
       candidates
     );
-    showUsage(matrix.usage);
+    showUsage(matrix.usage); // 조회는 이미 했으니 건수는 버리는 결과여도 반영한다
+    if (stale()) return;
 
     const rows = [];
     candidates.forEach((place, j) => {
@@ -869,7 +884,7 @@ async function find() {
     }
   } catch (e) {
     console.error(e);
-    setStatus(e.message || '가게 정보를 가져오지 못했습니다. 잠시 뒤에 다시 눌러 주세요.', true);
+    if (!stale()) setStatus(e.message || '가게 정보를 가져오지 못했습니다. 잠시 뒤에 다시 눌러 주세요.', true);
   } finally {
     state.busy = false;
     renderFindButton();
@@ -1381,6 +1396,73 @@ async function refreshDetail(row, button) {
   }
 }
 
+/* ───────── 처음으로 ───────── */
+
+const FIRST = { category: state.category, sort: state.sort }; // 처음 열었을 때의 업종과 기준
+
+/**
+ * 왼쪽 위의 WeMeet을 누르면 처음 열었을 때의 상태로 돌아간다: 사람, 추천 결과, 업종, 가게 이름, 기준, 지도 위치.
+ * 실수로 눌렀을 때 입력한 위치를 잃지 않게, 알림에 되돌리기 버튼을 붙인다.
+ */
+function resetAll() {
+  const before = {
+    friends: state.friends,
+    category: state.category,
+    sort: state.sort,
+    keyword: state.keyword,
+    rows: state.rows,
+    searched: state.searched,
+    nearby: state.nearby,
+    lockedId: state.lockedId,
+    listAll: state.listAll,
+  };
+  const dirty =
+    before.friends.length > 0 ||
+    before.rows.length > 0 ||
+    before.keyword !== '' ||
+    before.category !== FIRST.category ||
+    before.sort !== FIRST.sort;
+
+  closePopover();
+  clearTimeout(search.timer);
+  search.token++; // 날아가 있는 위치 검색 결과는 버린다
+  search.results = [];
+  $('place-search').value = '';
+  $('place-search').blur();
+  if (kmap.ready()) {
+    kmap.hideBubble();
+    before.friends.forEach((f) => kmap.removePin(f.id));
+  }
+  state.friends = [];
+  state.category = FIRST.category;
+  state.sort = FIRST.sort;
+  state.keyword = '';
+  $('keyword').value = '';
+  clearResults();
+  save();
+  renderAll();
+  if (kmap.ready()) kmap.setView(DEFAULT_VIEW);
+  if (dirty) setStatus('처음 상태로 되돌렸습니다.', false, { label: '되돌리기', run: () => undoReset(before) });
+}
+
+/** 초기화 직전의 사람, 조건, 추천 결과를 그대로 다시 놓는다. 받아 둔 결과를 쓰므로 조회 건수는 들지 않는다. */
+function undoReset(before) {
+  if (state.friends.length) return; // 그 사이에 새로 넣기 시작했다면 덮어쓰지 않는다
+  clearResults();
+  Object.assign(state, before);
+  $('keyword').value = before.keyword;
+  save();
+  renderAll();
+  const points = state.friends.map((f) => f.point);
+  if (state.rows.length) {
+    renderSpots();
+    show(true);
+    if (kmap.ready()) kmap.fit([...state.rows.slice(0, 6).map((r) => r.place), ...points], { left: 370 });
+  } else if (kmap.ready()) {
+    kmap.fit(points, { top: 90, right: 90, bottom: 90, left: 90 });
+  }
+}
+
 /* ───────── 저장 ───────── */
 
 function save() {
@@ -1522,6 +1604,7 @@ async function start() {
   $('sort-pill').addEventListener('click', () => togglePopover('sort', sortMenu));
   $('find').addEventListener('click', find);
   $('locate').addEventListener('click', useMyLocation);
+  $('reset').addEventListener('click', resetAll);
   // 상자 밖을 누르거나 Esc를 누르면 닫는다
   document.addEventListener('mousedown', (e) => {
     if (openKey && !e.target.closest('#popover') && !e.target.closest('[data-pop]')) closePopover();
