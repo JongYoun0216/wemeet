@@ -369,7 +369,7 @@ async function runChangeSearch(friend, input, suggest) {
   suggest.hidden = false;
   suggest.replaceChildren(h('li', { class: 'none' }, '찾는 중…'));
   try {
-    const found = await geocode(q, kmap.ready() ? kmap.center() : null);
+    const found = await geocode(q, searchNear());
     if (!found.length) {
       suggest.replaceChildren(h('li', { class: 'none' }, '찾지 못했습니다. 다른 말로 써 보세요.'));
       return;
@@ -393,6 +393,21 @@ async function runChangeSearch(friend, input, suggest) {
   }
 }
 
+/**
+ * 검색 결과를 어디에 가까운 순으로 볼지. 지도가 있으면 지금 보는 곳, 없으면 이미 넣은 사람들의 가운데,
+ * 아무것도 없으면 처음 화면의 자리. 이것이 없으면 "광주역"이 경기도 광주에서 먼저 찾아진다.
+ */
+function searchNear() {
+  if (kmap.ready()) return kmap.center();
+  if (state.friends.length) {
+    return {
+      lat: state.friends.reduce((sum, f) => sum + f.point.lat, 0) / state.friends.length,
+      lng: state.friends.reduce((sum, f) => sum + f.point.lng, 0) / state.friends.length,
+    };
+  }
+  return DEFAULT_VIEW.center;
+}
+
 /* ───────── 출발 위치 검색창 ─────────
    글자를 치면 후보가 바로 뜨고, 고르면 그 자리에서 사람이 추가된다. */
 
@@ -414,7 +429,7 @@ async function liveSearch(q) {
   const token = ++search.token;
   if (!search.results.length) renderSuggest('찾는 중…');
   try {
-    const found = await geocode(q, kmap.ready() ? kmap.center() : null);
+    const found = await geocode(q, searchNear());
     if (token !== search.token) return;
     search.results = found.slice(0, 6); // 목록이 지도를 너무 가리지 않게 여섯 곳까지만
     search.active = 0;
