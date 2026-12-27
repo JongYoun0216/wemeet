@@ -81,25 +81,16 @@ button {
   white-space: nowrap;
 }
 
-/* 이름 자체가 "처음으로" 버튼이다. 글자 모양은 그대로 두고 누를 수 있다는 것만 알린다 */
-.brand button {
-  margin: 0 -6px;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
+/* 로고를 누르면 처음 상태로 돌아간다. 모양은 그냥 로고 그대로 두고 손가락 커서만 준다 */
+.brand {
   cursor: pointer;
+  user-select: none;
+  border-radius: 6px;
 }
 
-.brand button:hover {
-  color: var(--cobalt);
-}
-
-.brand button:active {
-  background: var(--cobalt-soft);
+.brand:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 4px;
 }
 
 /* 사람 알약은 추가 칸을 뺀 나머지 자리를 쓴다. 자리가 모자라면 알약이 줄어든다:
@@ -886,6 +877,57 @@ button {
 .spot.active b,
 .spot.locked b {
   background: rgba(255, 255, 255, 0.22);
+}
+
+/* ───── 도착점: 경로를 보고 있는 가게의 정확한 자리 ─────
+   가게 알약은 그 자리 위에 떠 있어서 선이 어디서 끝나는지 가린다. 선이 모이는 자리에 과녁과 "도착"을 따로 둔다 */
+.goal {
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: none; /* 아래의 지도와 가게 알약을 그대로 누를 수 있어야 한다 */
+}
+
+.goal i {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 6px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 9px rgba(17, 19, 24, 0.14),
+    0 3px 10px rgba(17, 19, 24, 0.4);
+}
+
+.goal i::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.goal span {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 3px 10px rgba(17, 19, 24, 0.3);
 }
 
 /* ───── 지도 왼쪽에 떠 있는 결과 ─────

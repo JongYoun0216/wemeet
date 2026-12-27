@@ -1035,7 +1035,7 @@ function show(force = false) {
   renderCard(row, index + 1);
   if (!kmap.ready()) return;
   if (!row) return kmap.hideRoutes();
-  kmap.showRoutes(row.place.id, () =>
+  kmap.showRoutes(row.place.id, row.place, () =>
     state.searched.map((f, k) => {
       const path = row.paths[k];
       return path && path.length > 1
@@ -1605,6 +1605,11 @@ async function start() {
   $('find').addEventListener('click', find);
   $('locate').addEventListener('click', useMyLocation);
   $('reset').addEventListener('click', resetAll);
+  $('reset').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    resetAll();
+  });
   // 상자 밖을 누르거나 Esc를 누르면 닫는다
   document.addEventListener('mousedown', (e) => {
     if (openKey && !e.target.closest('#popover') && !e.target.closest('[data-pop]')) closePopover();

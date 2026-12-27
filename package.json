@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node dev/serve.mjs"
+    "dev": "node dev/serve.mjs",
+    "stamp": "node dev/stamp.mjs"
   }
 }
