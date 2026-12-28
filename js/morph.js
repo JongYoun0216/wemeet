@@ -27,6 +27,8 @@ export function springStep(x, v, target, omega, dt) {
 const OMEGA = 7.5;
 const MARGIN = 12; // 큰 카드와 지도 가장자리 사이
 const MAX_WIDTH = 760;
+const BAR_INSET = 24; // 스크롤 막대가 다니는 길의 위아래 여백. 다 열린 카드의 모서리 반지름과 같다
+const BAR_MIN = 32; // 스크롤 막대의 가장 짧은 길이
 
 /**
  * host 안에서 source(작은 카드)를 큰 카드로 키운다.
@@ -67,13 +69,53 @@ export function openMorph({ host, source, sourceTitle, build, label, onClosed })
   big.style.width = `${width}px`;
   big.append(build());
   box.append(small, big);
-  host.append(scrim, box);
+  const bar = document.createElement('div');
+  bar.className = 'detail-bar';
+  bar.setAttribute('aria-hidden', 'true');
+  bar.hidden = true;
+  host.append(scrim, box, bar);
 
   const sizeFor = () => {
     const h = Math.min(big.offsetHeight, hostRect.height - MARGIN * 2);
     return { x: (hostRect.width - width) / 2, y: (hostRect.height - h) / 2, w: width, h };
   };
   let to = sizeFor();
+
+  // 내용이 카드보다 길 때만 보이는 스크롤 막대. 카드 오른쪽 여백 위에 떠 있고,
+  // 둥근 모서리에 닿지 않도록 위아래를 모서리 반지름만큼 띄운 길 안에서만 움직인다.
+  const barTrack = () => to.h - BAR_INSET * 2;
+  function placeBar() {
+    const over = box.scrollHeight - box.clientHeight;
+    const track = barTrack();
+    if (!box.classList.contains('open') || over < 1 || track < BAR_MIN * 2) {
+      bar.hidden = true;
+      return;
+    }
+    const len = Math.max(BAR_MIN, (track * box.clientHeight) / box.scrollHeight);
+    bar.hidden = false;
+    bar.style.height = `${len}px`;
+    bar.style.left = `${to.x + to.w - 14}px`;
+    bar.style.top = `${to.y + BAR_INSET + (track - len) * Math.min(1, box.scrollTop / over)}px`;
+  }
+  box.addEventListener('scroll', placeBar, { passive: true });
+  bar.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const startY = e.clientY;
+    const startTop = box.scrollTop;
+    const over = box.scrollHeight - box.clientHeight;
+    const free = barTrack() - bar.offsetHeight;
+    const move = (ev) => {
+      if (free > 0) box.scrollTop = startTop + ((ev.clientY - startY) * over) / free;
+    };
+    const end = () => {
+      bar.removeEventListener('pointermove', move);
+      bar.classList.remove('drag');
+    };
+    bar.setPointerCapture(e.pointerId);
+    bar.classList.add('drag');
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('lostpointercapture', end, { once: true });
+  });
 
   // 제목은 두 모습에서 한 글자 층이 옮겨 다닌다. 원래 자리의 제목은 자리만 차지하고 보이지 않게 둔다.
   const smallTitle = small.querySelector(sourceTitle);
@@ -129,6 +171,7 @@ export function openMorph({ host, source, sourceTitle, build, label, onClosed })
     if (state.raf) cancelAnimationFrame(state.raf);
     scrim.remove();
     box.remove();
+    bar.remove();
     source.style.visibility = '';
     onClosed?.();
   }
@@ -156,7 +199,10 @@ export function openMorph({ host, source, sourceTitle, build, label, onClosed })
       state.raf = 0;
       if (!settled) state.raf = requestAnimationFrame(step);
       else if (state.target === 0) finish();
-      else box.classList.add('open'); // 다 열리면 안에서 스크롤할 수 있다
+      else {
+        box.classList.add('open'); // 다 열리면 안에서 스크롤할 수 있다
+        placeBar();
+      }
     };
     state.raf = requestAnimationFrame(step);
   }
@@ -165,6 +211,7 @@ export function openMorph({ host, source, sourceTitle, build, label, onClosed })
     if (state.done || state.target === 0) return;
     box.classList.remove('open');
     box.scrollTop = 0;
+    bar.hidden = true;
     state.target = 0;
     kick();
   }
@@ -190,6 +237,7 @@ export function openMorph({ host, source, sourceTitle, build, label, onClosed })
       }
       to = sizeFor();
       draw();
+      placeBar();
     },
   };
 }
